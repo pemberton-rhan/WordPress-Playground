@@ -1,0 +1,25 @@
+/**
+ * Core Button: Moon's Outline style.
+ *
+ * Core ships its own Outline CSS (a 2px border and em-based padding) with
+ * higher specificity than anything theme.json outputs, so theme.json alone
+ * can't fully restyle it. This file loads only on pages that contain a
+ * Button block (see moon_enqueue_block_styles() in functions.php) and wins
+ * because it matches core's selector and loads after it.
+ *
+ * Every Moon button has a 2px border (transparent on Fill) and 6px / 14px
+ * padding, so Fill, Outline and Secondary are all exactly the same size:
+ * 24px line height + 2 × 6px padding + 2 × 2px border = 40px, Moon's
+ * button height.
+ */
+.wp-block-button.is-style-outline > .wp-block-button__link {
+	padding: 6px 14px;
+	border-color: var(--wp--preset--color--piccolo);
+	color: var(--wp--preset--color--piccolo);
+	background-color: transparent;
+}
+
+.wp-block-button.is-style-outline > .wp-block-button__link:hover {
+	background-color: var(--wp--preset--color--piccolo);
+	color: var(--wp--preset--color--goten);
+}

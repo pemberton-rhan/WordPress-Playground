@@ -1,0 +1,53 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Primary",
+	"slug": "section-primary",
+	"blockTypes": [
+		"core/group",
+		"core/columns",
+		"core/column",
+		"core/cover"
+	],
+	"styles": {
+		"color": {
+			"background": "var:preset|color|piccolo",
+			"text": "var:preset|color|goten"
+		},
+		"border": {
+			"radius": "16px"
+		},
+		"spacing": {
+			"padding": {
+				"top": "var:preset|spacing|32",
+				"bottom": "var:preset|spacing|32",
+				"left": "var:preset|spacing|32",
+				"right": "var:preset|spacing|32"
+			}
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var:preset|color|goten"
+				}
+			},
+			"heading": {
+				"color": {
+					"text": "var:preset|color|goten"
+				}
+			},
+			"button": {
+				"color": {
+					"background": "var:preset|color|goten",
+					"text": "var:preset|color|piccolo"
+				},
+				":hover": {
+					"color": {
+						"background": "var:preset|color|goku",
+						"text": "var:preset|color|piccolo"
+					}
+				}
+			}
+		}
+	}
+}

@@ -354,14 +354,17 @@
 					"text": "var:preset|color|goten"
 				},
 				"border": {
-					"radius": "8px"
+					"radius": "8px",
+					"width": "2px",
+					"style": "solid",
+					"color": "transparent"
 				},
 				"spacing": {
 					"padding": {
-						"top": "var:preset|spacing|8",
-						"bottom": "var:preset|spacing|8",
-						"left": "var:preset|spacing|16",
-						"right": "var:preset|spacing|16"
+						"top": "6px",
+						"bottom": "6px",
+						"left": "14px",
+						"right": "14px"
 					}
 				},
 				"typography": {
@@ -401,6 +404,103 @@
 							"text": "var:preset|color|bulma"
 						}
 					}
+				}
+			},
+			"core/button": {
+				"css": "&.is-external::after { content: \"\\2009\\2197\"; }"
+			},
+			"core/quote": {
+				"border": {
+					"left": {
+						"color": "var:preset|color|piccolo",
+						"width": "4px",
+						"style": "solid"
+					}
+				},
+				"spacing": {
+					"padding": {
+						"left": "var:preset|spacing|24"
+					}
+				},
+				"typography": {
+					"fontSize": "var:preset|font-size|lg"
+				},
+				"elements": {
+					"cite": {
+						"color": {
+							"text": "var:preset|color|trunks"
+						},
+						"typography": {
+							"fontSize": "var:preset|font-size|sm",
+							"fontStyle": "normal"
+						}
+					}
+				}
+			},
+			"core/pullquote": {
+				"border": {
+					"top": {
+						"color": "var:preset|color|beerus",
+						"width": "1px",
+						"style": "solid"
+					},
+					"bottom": {
+						"color": "var:preset|color|beerus",
+						"width": "1px",
+						"style": "solid"
+					}
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|32",
+						"bottom": "var:preset|spacing|32"
+					}
+				},
+				"typography": {
+					"fontSize": "var:preset|font-size|2-xl",
+					"fontWeight": "700",
+					"lineHeight": "1.333"
+				},
+				"elements": {
+					"cite": {
+						"color": {
+							"text": "var:preset|color|trunks"
+						},
+						"typography": {
+							"fontSize": "var:preset|font-size|sm",
+							"fontWeight": "400"
+						}
+					}
+				}
+			},
+			"core/table": {
+				"typography": {
+					"fontSize": "var:preset|font-size|sm"
+				},
+				"css": "& th, & td { border-color: var(--wp--preset--color--beerus); padding: var(--wp--preset--spacing--8) var(--wp--preset--spacing--12); } & thead { border-bottom-width: 2px; }"
+			},
+			"core/code": {
+				"color": {
+					"background": "var:preset|color|goku",
+					"text": "var:preset|color|bulma"
+				},
+				"border": {
+					"radius": "8px",
+					"color": "var:preset|color|beerus",
+					"width": "1px",
+					"style": "solid"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|16",
+						"bottom": "var:preset|spacing|16",
+						"left": "var:preset|spacing|16",
+						"right": "var:preset|spacing|16"
+					}
+				},
+				"typography": {
+					"fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace",
+					"fontSize": "var:preset|font-size|sm"
 				}
 			}
 		}

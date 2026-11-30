@@ -9,7 +9,10 @@ moon/
 ├── style.css            Theme header only. Not loaded on the front end.
 ├── functions.php        Phase 2: block allow-list and editor script.
 ├── theme.json           The design system: tokens (settings) and default styles (styles).
-├── styles/dark.json     "Moon Dark" style variation. Swaps palette values.
+├── styles/
+│   ├── dark.json        "Moon Dark" theme style variation. Swaps palette values.
+│   ├── blocks/          Phase 3: block style variations (Secondary button).
+│   └── sections/        Phase 3: section styles (Surface, Primary).
 ├── templates/
 │   ├── index.html       Required. Fallback for every request.
 │   └── singular.html    Single posts and pages.
@@ -18,7 +21,8 @@ moon/
 │   └── footer.html      Template part, area "footer".
 └── assets/
     ├── fonts/dm-sans    Self-hosted DM Sans variable font (OFL).
-    └── js/editor.js     Phase 2: removes Embed variations in the editor.
+    ├── css/blocks/      Phase 3: per-block stylesheets (Button), loaded only where the block is used.
+    └── js/editor.js     Phase 2: trims the Embed block's variations.
 ```
 
 There's no `index.php`. A block theme is valid with just `style.css` and `templates/index.html`. `functions.php` only arrived in phase 2, for the hooks `theme.json` can't express.
@@ -136,7 +140,7 @@ WordPress ships around 100 core blocks. Moon allows 25 of them in posts and page
 | Tool | Where | What it removes | Who it affects |
 | --- | --- | --- | --- |
 | `allowed_block_types_all` filter | `functions.php` | Whole blocks from the inserter | Everyone, can vary by editor, post type or user |
-| `unregisterBlockVariation()` / `unregisterBlockType()` | `assets/js/editor.js` | Variations (Embed → X, Spotify...) or whole blocks | Everyone, editor only |
+| `blocks.registerBlockType` filter / `unregisterBlockVariation()` | `assets/js/editor.js` | Variations (Embed → X, Spotify...) or whole blocks | Everyone, editor only |
 | Per-block `settings` | `theme.json` → `settings.blocks` | Controls inside a block, such as a button's border radius | Everyone |
 | Block Manager | Editor → ⋮ → Preferences → Blocks | Blocks from the inserter | Only the user who ticks the boxes |
 
@@ -172,7 +176,9 @@ An allow-list is safer than a deny-list (`unregister_block_type()` in PHP). A bl
 
 ### Block variations (`assets/js/editor.js`)
 
-A variation is a preset version of a block that shows up as its own inserter item. Embed has one per provider, and Group has Row, Stack and Grid. The PHP filter only sees `core/embed`, so trimming providers happens in JavaScript with `wp.blocks.unregisterBlockVariation()`.
+A variation is a preset version of a block that shows up as its own inserter item. Embed has one per provider, and Group has Row, Stack and Grid. The PHP filter only sees `core/embed`, and core defines Embed's providers in JavaScript, so trimming them happens in JavaScript too.
+
+`editor.js` hooks `blocks.registerBlockType`, a JS filter that runs as each block registers, and drops every Embed variation except YouTube and Vimeo. As a fallback, in case Embed registered before the script ran, it also calls `wp.blocks.unregisterBlockVariation()` on `domReady`. Filters are the more reliable route, because they don't depend on load order.
 
 The script has no build step. It uses the global `wp` object, and `wp_enqueue_script()` loads `wp-blocks` and `wp-dom-ready` first because they're listed as dependencies. The `enqueue_block_editor_assets` hook only fires in the editor, never on the front end. In phase 8 we'll set up `@wordpress/scripts` for real builds.
 
@@ -190,6 +196,54 @@ The same pattern works for any setting. Set `"core/heading": { "color": { "text"
 
 Under Editor → ⋮ → Preferences → Blocks, any user can hide blocks for themselves. It's stored per user, not in the theme, so it's a personal declutter tool rather than a way to enforce the design system.
 
+## Phase 3: editing existing blocks
+
+You almost never need a custom block to change how a core block looks or starts out. There are five tools, from lightest to heaviest:
+
+| Tool | Where | Changes | Example in Moon |
+| --- | --- | --- | --- |
+| Block styles | `theme.json` → `styles.blocks` | Default look of every instance | Quote, Pullquote, Table, Code |
+| Custom CSS per block | `styles.blocks.<block>.css` | Anything `theme.json` has no key for | Table cell borders, external-link arrow |
+| Block style variation | `styles/blocks/*.json`, `styles/sections/*.json` | An alternative look editors pick in the Styles panel | Secondary button, Surface and Primary sections |
+| Block variation | `functions.php` (`get_block_type_variations`) | A preset starting point with its own inserter item | Callout |
+| `render_block` filter | `functions.php` | The block's front-end HTML | External button links get a class |
+
+### Block styles (`styles.blocks`)
+
+The same keys as the site-wide `styles`, scoped to one block. Quote gets a 4px Piccolo left border, Pullquote gets Beerus rules above and below with 2XL bold text, Code gets a Goku panel, and `elements.cite` styles the citation inside Quote and Pullquote.
+
+Core Button already ships with Fill and Outline styles. Outline brings its own CSS (a 2px border and em-based padding) with higher specificity than anything `theme.json` prints, so it's restyled in `assets/css/blocks/button.css` instead (see the per-block stylesheets section below).
+
+Every Moon button has a 2px border, transparent on Fill, and 6px / 14px padding. That makes Fill, Outline and Secondary exactly the same size: 24px line height + 12px padding + 4px border = 40px, Moon's button height.
+
+### Custom CSS (`css`)
+
+When `theme.json` has no key for something, a block's `css` string takes plain CSS. `&` stands for the block's own selector, so `&.is-external::after` on Button means "a button link that also has `is-external`". Keep this for small gaps. If you reach for it often, the setting probably belongs in a key.
+
+### Block style variations
+
+Since WordPress 6.6, any JSON file in `styles/` with a `blockTypes` key is a **block style variation** rather than a theme variation. It's a partial `theme.json` that applies when an editor picks it in the block's Styles panel. WordPress saves the choice as a class (`is-style-secondary`) on the block.
+
+- `styles/blocks/button-secondary.json`: a Hit-colored button.
+- `styles/sections/section-surface.json`: a Goku panel with 16px radius and 32px padding, for Group and Columns.
+- `styles/sections/section-primary.json`: a Piccolo panel. **Section styles** can also restyle the elements inside them, so headings and links turn white and buttons flip to white with Piccolo text. Nest a normal button in a Primary group to see it.
+
+The folder names are just tidy grouping. WordPress reads every JSON file in `styles/` and its subfolders.
+
+### Per-block stylesheets (`wp_enqueue_block_style`)
+
+For CSS that `theme.json` can't express, such as beating core's own block CSS, `moon_enqueue_block_styles()` attaches `assets/css/blocks/button.css` to `core/button` with `wp_enqueue_block_style()`. WordPress prints it only on pages that contain a Button, and in the editor. This is the block-theme replacement for one big `style.css`: CSS ships with the block that needs it.
+
+### Block variations (`functions.php`)
+
+A style variation changes how a block looks. A **block variation** is a preset starting point: attributes plus inner blocks, with its own name, icon and inserter entry. "Callout" is a Group that starts with the Surface style, a heading, a paragraph and a button. It's still a plain `core/group` in the saved content, so nothing breaks if the variation is removed later.
+
+It's registered in PHP with the `get_block_type_variations` filter (WordPress 6.5+), so the editor receives it as part of Group's own definition, with no script load order to get wrong. The same thing can be done in JavaScript with `wp.blocks.registerBlockVariation()`, but then it depends on when the script runs. `isActive: ['className']` tells the editor when an existing Group should show as "Callout" in the toolbar and list view. `keywords` makes it findable by searching "notice", "box" or "highlight".
+
+### Changing output (`render_block`)
+
+`render_block_core/button` runs on every Button's HTML on the front end, after it's saved. `moon_mark_external_button_links()` uses `WP_HTML_Tag_Processor`, core's safe HTML editor, to add `is-external` to links that leave the site, and the `css` above draws the arrow. The database isn't touched, so the rule covers old and new buttons alike, and it disappears cleanly if the filter is removed.
+
 ## Try it
 
 1. In Local, open the site and go to **Appearance → Themes**. Activate **Moon**.
@@ -197,3 +251,6 @@ Under Editor → ⋮ → Preferences → Blocks, any user can hide blocks for th
 3. Add a page with headings, paragraphs, a button and a separator to see the defaults.
 4. In that page, open the inserter (+). Only Moon's blocks appear, and searching "embed" offers only YouTube and Vimeo.
 5. Then open Appearance → Editor and edit a template. You get the same blocks plus Moon's template blocks, and nothing else.
+6. Back in the page, add a Quote, a Table and a Code block to see the phase 3 styles.
+7. Add a button, open its Styles panel, and try Fill, Outline and Secondary. Link one to an outside site and preview it for the arrow.
+8. Insert "Callout" from the inserter. Then add a Group, pick the Primary style, and put a heading and a button inside.
