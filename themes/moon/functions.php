@@ -141,3 +141,35 @@ function moon_enqueue_editor_assets() {
 	);
 }
 add_action( 'enqueue_block_editor_assets', 'moon_enqueue_editor_assets' );
+
+/**
+ * Mark Button links that point to another site.
+ *
+ * `render_block_{name}` filters one block's HTML on the front end, after
+ * it's saved. Nothing in the database changes, so the rule applies to
+ * every button, old and new. WP_HTML_Tag_Processor is core's safe way to
+ * edit HTML attributes without regular expressions.
+ *
+ * The arrow itself comes from the `css` for core/button in theme.json.
+ *
+ * @param string $block_content The block's HTML.
+ * @return string
+ */
+function moon_mark_external_button_links( $block_content ) {
+	$processor = new WP_HTML_Tag_Processor( $block_content );
+
+	if ( ! $processor->next_tag( 'a' ) ) {
+		return $block_content;
+	}
+
+	$href      = (string) $processor->get_attribute( 'href' );
+	$link_host = wp_parse_url( $href, PHP_URL_HOST );
+	$site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+
+	if ( $link_host && $link_host !== $site_host ) {
+		$processor->add_class( 'is-external' );
+	}
+
+	return $processor->get_updated_html();
+}
+add_filter( 'render_block_core/button', 'moon_mark_external_button_links' );
