@@ -122,7 +122,7 @@ function moon_allowed_block_types( $allowed_blocks, $context ) {
 add_filter( 'allowed_block_types_all', 'moon_allowed_block_types', 10, 2 );
 
 /**
- * Load the editor-only script that removes block variations.
+ * Load the editor-only script that trims the Embed block's variations.
  *
  * `enqueue_block_editor_assets` runs in every block editor (post and site)
  * and never on the front end. No build step: the script uses the global
@@ -135,7 +135,7 @@ function moon_enqueue_editor_assets() {
 	wp_enqueue_script(
 		'moon-editor',
 		get_theme_file_uri( 'assets/js/editor.js' ),
-		array( 'wp-blocks', 'wp-dom-ready' ),
+		array( 'wp-blocks', 'wp-dom-ready', 'wp-hooks' ),
 		(string) filemtime( $path ),
 		true
 	);
@@ -173,3 +173,69 @@ function moon_mark_external_button_links( $block_content ) {
 	return $processor->get_updated_html();
 }
 add_filter( 'render_block_core/button', 'moon_mark_external_button_links' );
+
+/**
+ * Load per-block stylesheets only where the block is used.
+ *
+ * `wp_enqueue_block_style()` attaches a stylesheet to a block. WordPress
+ * prints it only on pages that contain that block, and loads it in the
+ * editor too. Use it for CSS theme.json can't express, such as overriding
+ * core's own block style CSS.
+ */
+function moon_enqueue_block_styles() {
+	wp_enqueue_block_style(
+		'core/button',
+		array(
+			'handle' => 'moon-block-button',
+			'src'    => get_theme_file_uri( 'assets/css/blocks/button.css' ),
+			'path'   => get_theme_file_path( 'assets/css/blocks/button.css' ),
+			'ver'    => (string) filemtime( get_theme_file_path( 'assets/css/blocks/button.css' ) ),
+		)
+	);
+}
+add_action( 'init', 'moon_enqueue_block_styles' );
+
+/**
+ * Register the "Callout" block variation of Group.
+ *
+ * A style variation changes how a block looks (a class). A block variation
+ * is a preset starting point: attributes plus inner blocks, with its own
+ * name, icon and inserter entry. Callout is a Group that starts with the
+ * Surface section style, a heading, a paragraph and a button. The saved
+ * content is still a plain core/group.
+ *
+ * Registering it in PHP with the `get_block_type_variations` filter
+ * (WordPress 6.5+) means the editor receives it with the block's own
+ * definition, so there's no script timing to get wrong.
+ *
+ * @param array         $variations Variations already registered for the block.
+ * @param WP_Block_Type $block_type The block type.
+ * @return array
+ */
+function moon_block_type_variations( $variations, $block_type ) {
+	if ( 'core/group' !== $block_type->name ) {
+		return $variations;
+	}
+
+	$variations[] = array(
+		'name'        => 'moon-callout',
+		'title'       => __( 'Callout', 'moon' ),
+		'description' => __( 'A highlighted box with a heading, a short message and a button.', 'moon' ),
+		'icon'        => 'megaphone',
+		'scope'       => array( 'inserter' ),
+		'keywords'    => array( 'notice', 'box', 'highlight' ),
+		'attributes'  => array(
+			'className' => 'is-style-section-surface',
+			'layout'    => array( 'type' => 'constrained' ),
+		),
+		'innerBlocks' => array(
+			array( 'core/heading', array( 'level' => 3, 'placeholder' => __( 'Callout heading', 'moon' ) ) ),
+			array( 'core/paragraph', array( 'placeholder' => __( 'Add a short message.', 'moon' ) ) ),
+			array( 'core/buttons', array(), array( array( 'core/button', array( 'placeholder' => __( 'Button text', 'moon' ) ) ) ) ),
+		),
+		'isActive'    => array( 'className' ),
+	);
+
+	return $variations;
+}
+add_filter( 'get_block_type_variations', 'moon_block_type_variations', 10, 2 );

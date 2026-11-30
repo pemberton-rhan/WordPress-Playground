@@ -354,14 +354,17 @@
 					"text": "var:preset|color|goten"
 				},
 				"border": {
-					"radius": "8px"
+					"radius": "8px",
+					"width": "2px",
+					"style": "solid",
+					"color": "transparent"
 				},
 				"spacing": {
 					"padding": {
-						"top": "var:preset|spacing|8",
-						"bottom": "var:preset|spacing|8",
-						"left": "var:preset|spacing|16",
-						"right": "var:preset|spacing|16"
+						"top": "6px",
+						"bottom": "6px",
+						"left": "14px",
+						"right": "14px"
 					}
 				},
 				"typography": {
@@ -404,25 +407,6 @@
 				}
 			},
 			"core/button": {
-				"variations": {
-					"outline": {
-						"color": {
-							"background": "transparent",
-							"text": "var:preset|color|piccolo"
-						},
-						"border": {
-							"color": "var:preset|color|piccolo",
-							"width": "2px",
-							"style": "solid"
-						},
-						":hover": {
-							"color": {
-								"background": "var:preset|color|piccolo",
-								"text": "var:preset|color|goten"
-							}
-						}
-					}
-				},
 				"css": "&.is-external::after { content: \"\\2009\\2197\"; }"
 			},
 			"core/quote": {
