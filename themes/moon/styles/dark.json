@@ -1,0 +1,90 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Moon Dark",
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "gohan",
+					"name": "Gohan (surface)",
+					"color": "#1F1F1F"
+				},
+				{
+					"slug": "goku",
+					"name": "Goku (background)",
+					"color": "#0B0B0B"
+				},
+				{
+					"slug": "bulma",
+					"name": "Bulma (text)",
+					"color": "#FFFFFF"
+				},
+				{
+					"slug": "trunks",
+					"name": "Trunks (muted text)",
+					"color": "#595D62"
+				},
+				{
+					"slug": "beerus",
+					"name": "Beerus (border)",
+					"color": "#444444"
+				},
+				{
+					"slug": "piccolo",
+					"name": "Piccolo (primary)",
+					"color": "#4E46B4"
+				},
+				{
+					"slug": "hit",
+					"name": "Hit (secondary)",
+					"color": "#40A69F"
+				},
+				{
+					"slug": "goten",
+					"name": "Goten (text on primary)",
+					"color": "#FFFFFF"
+				},
+				{
+					"slug": "chichi",
+					"name": "Chichi (error)",
+					"color": "#FF4E64"
+				},
+				{
+					"slug": "roshi",
+					"name": "Roshi (success)",
+					"color": "#2E7D32"
+				},
+				{
+					"slug": "krillin",
+					"name": "Krillin (warning)",
+					"color": "#FFB319"
+				},
+				{
+					"slug": "whis",
+					"name": "Whis (info)",
+					"color": "#3448F0"
+				}
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var:preset|color|goku"
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var:preset|color|bulma"
+				}
+			},
+			"button": {
+				":hover": {
+					"color": {
+						"background": "var:preset|color|hit"
+					}
+				}
+			}
+		}
+	}
+}

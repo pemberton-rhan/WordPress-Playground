@@ -1,0 +1,133 @@
+# Moon block theme
+
+A bare-bones block theme built from the [Moon Design System](https://www.figma.com/design/K3BDzGcXMZbTvhONIUz86Z/Moon-Design-System-v1--Community-) in Figma. Learning playground only, no plugins.
+
+## Files
+
+```
+moon/
+├── style.css            Theme header only. Not loaded on the front end.
+├── theme.json           The design system: tokens (settings) and default styles (styles).
+├── styles/dark.json     "Moon Dark" style variation. Swaps palette values.
+├── templates/
+│   ├── index.html       Required. Fallback for every request.
+│   └── singular.html    Single posts and pages.
+├── parts/
+│   ├── header.html      Template part, area "header".
+│   └── footer.html      Template part, area "footer".
+└── assets/fonts/dm-sans Self-hosted DM Sans variable font (OFL).
+```
+
+No `functions.php` and no `index.php`. A block theme is valid with just `style.css` and `templates/index.html`. PHP comes back in phase 2 when we filter blocks.
+
+## Concepts in this phase
+
+### Templates are block markup, not PHP
+
+`templates/*.html` and `parts/*.html` hold block markup: HTML comments like `<!-- wp:post-title /-->` that the block parser turns into blocks. The template hierarchy is unchanged (`index` → `singular` → `single` → `single-post`, and so on). You just name `.html` files instead of `.php` files.
+
+Template parts replace `get_header()` / `get_footer()`. A template pulls one in with `<!-- wp:template-part {"slug":"header"} /-->`.
+
+### Your files vs the database
+
+When you edit a template in **Appearance → Editor**, WordPress saves your version to the database as a `wp_template` post. That copy wins over the file. Your theme files are the defaults. To get edits back into code, copy the block markup from the Code editor view, or use **Editor → ⋮ → Tools → Export** to download the whole theme. "Clear customizations" on a template drops the database copy and falls back to the file.
+
+### theme.json: settings vs styles
+
+- **`settings`** decides which controls editors get and defines **presets** (tokens).
+- **`styles`** applies default styling, site-wide (`styles.color`), per element (`styles.elements.h1`, `link`, `button`) and per block (`styles.blocks["core/site-title"]`).
+
+Every preset becomes a CSS custom property WordPress prints for you:
+
+| Preset | CSS variable | Reference in theme.json / block markup |
+| --- | --- | --- |
+| color `piccolo` | `--wp--preset--color--piccolo` | `var:preset\|color\|piccolo` |
+| font size `md` | `--wp--preset--font-size--md` | `var:preset\|font-size\|md` |
+| spacing `16` | `--wp--preset--spacing--16` | `var:preset\|spacing\|16` |
+
+Use the `var:preset|…` shorthand inside `theme.json` and block attributes. Use the `--wp--preset--…` variable in any hand-written CSS.
+
+### Locking editors to the design system
+
+These settings turn off core's default tokens and free-form pickers, so editors only ever see Moon values:
+
+- `color.defaultPalette`, `defaultGradients`, `defaultDuotone`: `false`
+- `color.custom`, `customGradient`: `false` (no arbitrary hex picker)
+- `typography.defaultFontSizes`, `customFontSize`: `false`
+- `spacing.defaultSpacingSizes`: `false`
+
+`appearanceTools: true` switches on the optional controls (border, padding, margin, block gap, line height, link color) in one go.
+
+### Fonts without enqueueing
+
+`settings.typography.fontFamilies[].fontFace` tells WordPress to output the `@font-face` rules itself, front end and editor. The `file:./assets/...` path is relative to the theme. No `wp_enqueue_style`, no Google Fonts request.
+
+### Fluid type
+
+With `typography.fluid: true`, a font size with a `fluid: {min, max}` scales between those values using `clamp()`. Moon sizes 3XL and up are fluid, so headings shrink on phones. Sizes at 2XL and below have `fluid: false` and stay at the exact Moon pixel size.
+
+### Style variations
+
+Any JSON file in `styles/` is a style variation. It's a partial `theme.json` that gets merged over the main one. `dark.json` keeps every slug and changes the colors, so anything set to `piccolo` or `bulma` flips automatically. Pick it in **Editor → Styles**.
+
+### Layout
+
+`layout.contentSize` (736px, a comfortable reading width) and `wideSize` (1328px, Moon's preferred container) drive the "constrained" layout and the Wide / Full alignments. `useRootPaddingAwareAlignments` lets full-width blocks run edge to edge while their content keeps the site's side padding.
+
+## How Moon maps to theme.json
+
+### Colors
+
+Moon names colors after characters. They're kept as slugs so Figma and code share one vocabulary, with the role in the label editors see.
+
+| Slug | Role | Light | Dark |
+| --- | --- | --- | --- |
+| `gohan` | Surface, page background | `#FFFFFF` | `#1F1F1F` |
+| `goku` | App background | `#F5F5F5` | `#0B0B0B` |
+| `bulma` | Text | `#000000` | `#FFFFFF` |
+| `trunks` | Muted text | `#595D62` | `#595D62` |
+| `beerus` | Border, divider | `#E2E2E2` | `#444444` |
+| `piccolo` | Primary | `#4E46B4` | `#4E46B4` |
+| `hit` | Secondary | `#40A69F` | `#40A69F` |
+| `goten` | Text on primary | `#FFFFFF` | `#FFFFFF` |
+| `chichi` | Error | `#FF4E64` | same |
+| `roshi` | Success | `#2E7D32` | same |
+| `krillin` | Warning | `#FFB319` | same |
+| `whis` | Info | `#3448F0` | same |
+
+Left out on purpose: Moon's translucent tokens (`zeno`, `jiren`, `heles`, the `-10` / `-60` tints) and the extra supportive hues (`dodoria`, `cell`, `raditz`, `frieza`, `nappa`). They're for UI states, not content, and would crowd the picker. Easy to add later.
+
+Note: Moon's dark `trunks` is the same `#595D62` as light, which has low contrast on the dark background. Worth flagging to whoever owns the design system.
+
+### Typography
+
+DM Sans throughout. Moon's `text-*` scale maps 1:1 to font size presets:
+
+| Slug | Size | Used for |
+| --- | --- | --- |
+| `xs` | 12px | |
+| `sm` | 14px | Captions, buttons, footer |
+| `md` | 16px | Body (line height 24px) |
+| `lg` | 18px | h6 |
+| `xl` | 20px | h5, site title |
+| `2-xl` | 24px | h4 |
+| `3-xl` | 32px | h3 (fluid from 24px) |
+| `4-xl` | 40px | h2 (fluid from 32px) |
+| `5-xl` | 48px | h1 (fluid from 36px) |
+| `6-xl`, `7-xl`, `8-xl` | 56, 64, 72px | Display |
+
+Gotcha: the slugs are `2-xl`, not `2xl`. WordPress kebab-cases slugs when it builds CSS variable names, and it splits digits from letters, so `2xl` would become `--wp--preset--font-size--2-xl` while `var:preset|font-size|2xl` still points at `--2xl`. Naming them `2-xl` from the start avoids the mismatch.
+
+Moon's 2XS and 3XS (10px, 9px) are skipped as too small for web content. Heading line heights and letter spacing come from the matching Moon `UI Type` styles.
+
+### Spacing
+
+Moon uses a 4px grid with steps 4, 8, 12, 16, 20, 24, 32, 40 and 48px. Each is a spacing preset named by its pixel value (`--wp--preset--spacing--16` is 16px), stored in rem. The site's side padding and default block gap are both 24px.
+
+Moon's scale tops out at 48px, which is small for gaps between page sections. When we build patterns we'll decide whether to add larger steps.
+
+## Try it
+
+1. In Local, open the site and go to **Appearance → Themes**. Activate **Moon**.
+2. **Appearance → Editor → Styles**: check the palette, type sizes and the Moon Dark variation.
+3. Add a page with headings, paragraphs, a button and a separator to see the defaults.
