@@ -131,7 +131,7 @@ Moon's scale tops out at 48px, which is small for gaps between page sections. Wh
 
 ## Phase 2: choosing which blocks editors get
 
-WordPress ships around 100 core blocks. Moon allows 25 of them in posts and pages, including child blocks like List Item and Column. There are four tools for this, and each works at a different level.
+WordPress ships around 100 core blocks. Moon allows 25 of them in posts and pages (counting child blocks like List Item and Column), plus 18 template-only blocks in the Site Editor. The rule: **if a block isn't on a list, it isn't ready, and nobody can insert it anywhere.** There are four tools for this, and each works at a different level.
 
 | Tool | Where | What it removes | Who it affects |
 | --- | --- | --- | --- |
@@ -142,18 +142,31 @@ WordPress ships around 100 core blocks. Moon allows 25 of them in posts and page
 
 ### The allow-list (`functions.php`)
 
-`moon_allowed_block_types()` returns an array of block names, and anything not on it disappears from the inserter. It only applies when `$context->name` is `core/edit-post` (posts and pages). The Site Editor (`core/edit-site`) still gets every block, because templates need Query Loop, Navigation, Site Title and friends.
+`moon_allowed_block_types()` returns an array of block names, and anything not on it disappears from the inserter. The block names live in two lists:
 
-Blocks already saved in a post keep rendering and stay editable. Editors just can't add new ones.
+- `moon_content_blocks()`: ready for posts, pages and templates.
+- `moon_template_blocks()`: ready, but only in the Site Editor (Appearance → Editor). These pull data from the site or the current post, such as Site Title, Navigation, Query Loop and Post Title. In a page they'd just repeat the page's own title or list posts in odd places, so editors don't get them.
 
-Moon's list:
+The filter's second argument says which editor is loading. `core/edit-site` (the Site Editor) gets both lists, and everything else gets content blocks only.
+
+Blocks already saved in content keep rendering and stay editable. Nobody can add new ones.
+
+Moon's content list:
 
 - **Text:** Paragraph, Heading, List, Quote, Pullquote, Table, Details, Code
 - **Media:** Image, Gallery, Video, Cover, Media & Text, File, Embed (YouTube and Vimeo only)
 - **Design:** Group (with its Row, Stack and Grid variations), Columns, Buttons, Separator, Spacer
 - **Patterns:** `core/block` and `core/pattern`, kept for phase 5
 
-Left out on purpose: Custom HTML, Shortcode and Classic (they bypass the design system), Verse, More and Page Break, and the widget-style blocks (Archives, Calendar, Latest Posts, RSS, Search, Social Icons, Tag Cloud and so on). To add one back, add its name to the array. The names are listed under **Blocks** in the editor's Block Manager, or in the [core blocks reference](https://developer.wordpress.org/block-editor/reference-guides/core-blocks/).
+Moon's template list is exactly what Moon's templates use:
+
+- **Site:** Site Title, Template Part, Navigation (with Custom Link, Submenu, Page List and Home Link, so menus stay editable)
+- **Post:** Title, Content, Excerpt
+- **Query Loop:** Query, Post Template, Pagination (Previous, Numbers, Next), No Results
+
+When a template needs something new, such as Featured Image, Post Date or Comments, add it to `moon_template_blocks()` in the same PR that uses it.
+
+Left out on purpose: Custom HTML, Shortcode and Classic (they bypass the design system), Verse, More and Page Break, and the widget-style blocks (Archives, Calendar, Latest Posts, RSS, Search, Social Icons, Tag Cloud and so on). To make one ready, add its name to the right list. The names are listed under **Blocks** in the editor's Block Manager, or in the [core blocks reference](https://developer.wordpress.org/block-editor/reference-guides/core-blocks/).
 
 An allow-list is safer than a deny-list (`unregister_block_type()` in PHP). A block a future WordPress version adds stays hidden until you choose to allow it. And unregistering a block outright turns any existing copies into "Your site doesn't include support for this block" warnings.
 
@@ -183,4 +196,4 @@ Under Editor → ⋮ → Preferences → Blocks, any user can hide blocks for th
 2. **Appearance → Editor → Styles**: check the palette, type sizes and the Moon Dark variation.
 3. Add a page with headings, paragraphs, a button and a separator to see the defaults.
 4. In that page, open the inserter (+). Only Moon's blocks appear, and searching "embed" offers only YouTube and Vimeo.
-5. Then open Appearance → Editor and edit a template. The full block list is back.
+5. Then open Appearance → Editor and edit a template. You get the same blocks plus Moon's template blocks, and nothing else.

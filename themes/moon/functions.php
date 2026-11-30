@@ -13,24 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Limit which blocks editors can insert in the post and page editor.
+ * Blocks that are ready to use anywhere: posts, pages and templates.
  *
- * `allowed_block_types_all` returns either `true` (every block) or an array
- * of block names. The second argument tells you which editor is asking, so
- * the Site Editor keeps every block it needs for templates (Query Loop,
- * Navigation, Site Title...) while posts and pages get the short Moon list.
+ * This is the single source of truth. A block that isn't on a list in this
+ * file is "not ready" and can't be inserted in any editor.
  *
- * Blocks already in a post keep working. They just can't be inserted again.
- *
- * @param bool|string[]           $allowed_blocks Allowed block names, or true for all.
- * @param WP_Block_Editor_Context $context        Which editor is loading.
- * @return bool|string[]
+ * @return string[]
  */
-function moon_allowed_block_types( $allowed_blocks, $context ) {
-	if ( 'core/edit-post' !== $context->name ) {
-		return $allowed_blocks;
-	}
-
+function moon_content_blocks() {
 	return array(
 		// Text.
 		'core/paragraph',
@@ -65,6 +55,69 @@ function moon_allowed_block_types( $allowed_blocks, $context ) {
 		'core/block',
 		'core/pattern',
 	);
+}
+
+/**
+ * Blocks that only make sense in templates and template parts.
+ *
+ * These pull data from the site or the current post (Site Title, Query
+ * Loop, Post Title...). Dropped into a page they'd just repeat the page's
+ * own title or list posts in odd places, so editors don't get them.
+ * Each one here is ready: Moon's templates use it.
+ *
+ * @return string[]
+ */
+function moon_template_blocks() {
+	return array(
+		// Site identity and navigation.
+		'core/site-title',
+		'core/template-part',
+		'core/navigation',
+		'core/navigation-link',
+		'core/navigation-submenu',
+		'core/page-list',
+		'core/page-list-item',
+		'core/home-link',
+
+		// Single post or page.
+		'core/post-title',
+		'core/post-content',
+		'core/post-excerpt',
+
+		// Lists of posts.
+		'core/query',
+		'core/post-template',
+		'core/query-pagination',
+		'core/query-pagination-previous',
+		'core/query-pagination-numbers',
+		'core/query-pagination-next',
+		'core/query-no-results',
+	);
+}
+
+/**
+ * Limit which blocks can be inserted, in every editor.
+ *
+ * `allowed_block_types_all` returns either `true` (every block) or an array
+ * of block names. The second argument tells you which editor is asking:
+ * `core/edit-site` is Appearance → Editor, `core/edit-post` is posts and
+ * pages. The Site Editor gets the content blocks plus the template blocks;
+ * everywhere else gets content blocks only. Nothing outside the two lists
+ * appears anywhere.
+ *
+ * Blocks already saved in content keep rendering. They just can't be
+ * inserted again.
+ *
+ * @param bool|string[]           $allowed_blocks Allowed block names, or true for all.
+ * @param WP_Block_Editor_Context $context        Which editor is loading.
+ * @return string[]
+ */
+function moon_allowed_block_types( $allowed_blocks, $context ) {
+	if ( 'core/edit-site' === $context->name ) {
+		return array_merge( moon_content_blocks(), moon_template_blocks() );
+	}
+
+	return moon_content_blocks();
 }
 add_filter( 'allowed_block_types_all', 'moon_allowed_block_types', 10, 2 );
 
