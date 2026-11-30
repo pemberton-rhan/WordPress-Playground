@@ -82,6 +82,7 @@
 			"customFontSize": false,
 			"fluid": true,
 			"writingMode": false,
+			"dropCap": false,
 			"fontFamilies": [
 				{
 					"slug": "dm-sans",
@@ -258,6 +259,21 @@
 					"size": "3rem"
 				}
 			]
+		},
+		"blocks": {
+			"core/button": {
+				"border": {
+					"radius": false,
+					"width": false,
+					"style": false,
+					"color": false
+				}
+			},
+			"core/pullquote": {
+				"color": {
+					"background": false
+				}
+			}
 		}
 	},
 	"styles": {
