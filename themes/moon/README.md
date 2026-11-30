@@ -7,6 +7,7 @@ A bare-bones block theme built from the [Moon Design System](https://www.figma.c
 ```
 moon/
 ├── style.css            Theme header only. Not loaded on the front end.
+├── functions.php        Phase 2: block allow-list and editor script.
 ├── theme.json           The design system: tokens (settings) and default styles (styles).
 ├── styles/dark.json     "Moon Dark" style variation. Swaps palette values.
 ├── templates/
@@ -15,10 +16,12 @@ moon/
 ├── parts/
 │   ├── header.html      Template part, area "header".
 │   └── footer.html      Template part, area "footer".
-└── assets/fonts/dm-sans Self-hosted DM Sans variable font (OFL).
+└── assets/
+    ├── fonts/dm-sans    Self-hosted DM Sans variable font (OFL).
+    └── js/editor.js     Phase 2: removes Embed variations in the editor.
 ```
 
-No `functions.php` and no `index.php`. A block theme is valid with just `style.css` and `templates/index.html`. PHP comes back in phase 2 when we filter blocks.
+There's no `index.php`. A block theme is valid with just `style.css` and `templates/index.html`. `functions.php` only arrived in phase 2, for the hooks `theme.json` can't express.
 
 ## Concepts in this phase
 
@@ -126,8 +129,71 @@ Moon uses a 4px grid with steps 4, 8, 12, 16, 20, 24, 32, 40 and 48px. Each is a
 
 Moon's scale tops out at 48px, which is small for gaps between page sections. When we build patterns we'll decide whether to add larger steps.
 
+## Phase 2: choosing which blocks editors get
+
+WordPress ships around 100 core blocks. Moon allows 25 of them in posts and pages (counting child blocks like List Item and Column), plus 18 template-only blocks in the Site Editor. The rule: **if a block isn't on a list, it isn't ready, and nobody can insert it anywhere.** There are four tools for this, and each works at a different level.
+
+| Tool | Where | What it removes | Who it affects |
+| --- | --- | --- | --- |
+| `allowed_block_types_all` filter | `functions.php` | Whole blocks from the inserter | Everyone, can vary by editor, post type or user |
+| `unregisterBlockVariation()` / `unregisterBlockType()` | `assets/js/editor.js` | Variations (Embed → X, Spotify...) or whole blocks | Everyone, editor only |
+| Per-block `settings` | `theme.json` → `settings.blocks` | Controls inside a block, such as a button's border radius | Everyone |
+| Block Manager | Editor → ⋮ → Preferences → Blocks | Blocks from the inserter | Only the user who ticks the boxes |
+
+### The allow-list (`functions.php`)
+
+`moon_allowed_block_types()` returns an array of block names, and anything not on it disappears from the inserter. The block names live in two lists:
+
+- `moon_content_blocks()`: ready for posts, pages and templates.
+- `moon_template_blocks()`: ready, but only in the Site Editor (Appearance → Editor). These pull data from the site or the current post, such as Site Title, Navigation, Query Loop and Post Title. In a page they'd just repeat the page's own title or list posts in odd places, so editors don't get them.
+
+The filter's second argument says which editor is loading. `core/edit-site` (the Site Editor) gets both lists, and everything else gets content blocks only.
+
+Blocks already saved in content keep rendering and stay editable. Nobody can add new ones.
+
+Moon's content list:
+
+- **Text:** Paragraph, Heading, List, Quote, Pullquote, Table, Details, Code
+- **Media:** Image, Gallery, Video, Cover, Media & Text, File, Embed (YouTube and Vimeo only)
+- **Design:** Group (with its Row, Stack and Grid variations), Columns, Buttons, Separator, Spacer
+- **Patterns:** `core/block` and `core/pattern`, kept for phase 5
+
+Moon's template list is exactly what Moon's templates use:
+
+- **Site:** Site Title, Template Part, Navigation (with Custom Link, Submenu, Page List and Home Link, so menus stay editable)
+- **Post:** Title, Content, Excerpt
+- **Query Loop:** Query, Post Template, Pagination (Previous, Numbers, Next), No Results
+
+When a template needs something new, such as Featured Image, Post Date or Comments, add it to `moon_template_blocks()` in the same PR that uses it.
+
+Left out on purpose: Custom HTML, Shortcode and Classic (they bypass the design system), Verse, More and Page Break, and the widget-style blocks (Archives, Calendar, Latest Posts, RSS, Search, Social Icons, Tag Cloud and so on). To make one ready, add its name to the right list. The names are listed under **Blocks** in the editor's Block Manager, or in the [core blocks reference](https://developer.wordpress.org/block-editor/reference-guides/core-blocks/).
+
+An allow-list is safer than a deny-list (`unregister_block_type()` in PHP). A block a future WordPress version adds stays hidden until you choose to allow it. And unregistering a block outright turns any existing copies into "Your site doesn't include support for this block" warnings.
+
+### Block variations (`assets/js/editor.js`)
+
+A variation is a preset version of a block that shows up as its own inserter item. Embed has one per provider, and Group has Row, Stack and Grid. The PHP filter only sees `core/embed`, so trimming providers happens in JavaScript with `wp.blocks.unregisterBlockVariation()`.
+
+The script has no build step. It uses the global `wp` object, and `wp_enqueue_script()` loads `wp-blocks` and `wp-dom-ready` first because they're listed as dependencies. The `enqueue_block_editor_assets` hook only fires in the editor, never on the front end. In phase 8 we'll set up `@wordpress/scripts` for real builds.
+
+### Per-block controls (`theme.json`)
+
+`settings.blocks` overrides global settings for one block:
+
+- **Buttons:** border radius, width, style and color are off, so every button keeps Moon's 8px radius.
+- **Pullquote:** background color is off.
+- **Everywhere:** `typography.dropCap` is off, because Moon has no drop cap style.
+
+The same pattern works for any setting. Set `"core/heading": { "color": { "text": false } }`, for example, to stop editors recoloring headings.
+
+### Block Manager
+
+Under Editor → ⋮ → Preferences → Blocks, any user can hide blocks for themselves. It's stored per user, not in the theme, so it's a personal declutter tool rather than a way to enforce the design system.
+
 ## Try it
 
 1. In Local, open the site and go to **Appearance → Themes**. Activate **Moon**.
 2. **Appearance → Editor → Styles**: check the palette, type sizes and the Moon Dark variation.
 3. Add a page with headings, paragraphs, a button and a separator to see the defaults.
+4. In that page, open the inserter (+). Only Moon's blocks appear, and searching "embed" offers only YouTube and Vimeo.
+5. Then open Appearance → Editor and edit a template. You get the same blocks plus Moon's template blocks, and nothing else.
