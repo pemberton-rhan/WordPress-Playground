@@ -2,11 +2,22 @@
 	"$schema": "https://schemas.wp.org/trunk/theme.json",
 	"version": 3,
 	"settings": {
-		"appearanceTools": true,
+		"appearanceTools": false,
 		"useRootPaddingAwareAlignments": true,
 		"layout": {
 			"contentSize": "736px",
-			"wideSize": "1328px"
+			"wideSize": "1328px",
+			"allowCustomContentAndWideSize": false
+		},
+		"background": {
+			"backgroundImage": false,
+			"backgroundSize": false
+		},
+		"border": {
+			"color": false,
+			"radius": false,
+			"style": false,
+			"width": false
 		},
 		"color": {
 			"defaultPalette": false,
@@ -14,6 +25,13 @@
 			"defaultDuotone": false,
 			"custom": false,
 			"customGradient": false,
+			"customDuotone": false,
+			"background": false,
+			"text": true,
+			"link": false,
+			"heading": false,
+			"button": false,
+			"caption": false,
 			"palette": [
 				{
 					"slug": "gohan",
@@ -77,12 +95,91 @@
 				}
 			]
 		},
+		"dimensions": {
+			"aspectRatio": true,
+			"minHeight": false
+		},
+		"position": {
+			"sticky": false
+		},
+		"shadow": {
+			"defaultPresets": false,
+			"presets": []
+		},
+		"spacing": {
+			"blockGap": false,
+			"margin": false,
+			"padding": false,
+			"customSpacingSize": false,
+			"defaultSpacingSizes": false,
+			"units": [
+				"px",
+				"rem",
+				"%",
+				"vw",
+				"vh"
+			],
+			"spacingSizes": [
+				{
+					"slug": "4",
+					"name": "4px",
+					"size": "0.25rem"
+				},
+				{
+					"slug": "8",
+					"name": "8px",
+					"size": "0.5rem"
+				},
+				{
+					"slug": "12",
+					"name": "12px",
+					"size": "0.75rem"
+				},
+				{
+					"slug": "16",
+					"name": "16px",
+					"size": "1rem"
+				},
+				{
+					"slug": "20",
+					"name": "20px",
+					"size": "1.25rem"
+				},
+				{
+					"slug": "24",
+					"name": "24px",
+					"size": "1.5rem"
+				},
+				{
+					"slug": "32",
+					"name": "32px",
+					"size": "2rem"
+				},
+				{
+					"slug": "40",
+					"name": "40px",
+					"size": "2.5rem"
+				},
+				{
+					"slug": "48",
+					"name": "48px",
+					"size": "3rem"
+				}
+			]
+		},
 		"typography": {
 			"defaultFontSizes": false,
 			"customFontSize": false,
 			"fluid": true,
-			"writingMode": false,
 			"dropCap": false,
+			"fontStyle": false,
+			"fontWeight": false,
+			"letterSpacing": false,
+			"lineHeight": false,
+			"textColumns": false,
+			"textDecoration": false,
+			"textTransform": false,
+			"writingMode": false,
 			"fontFamilies": [
 				{
 					"slug": "dm-sans",
@@ -203,75 +300,35 @@
 				}
 			]
 		},
-		"spacing": {
-			"defaultSpacingSizes": false,
-			"units": [
-				"px",
-				"rem",
-				"%",
-				"vw",
-				"vh"
-			],
-			"spacingSizes": [
-				{
-					"slug": "4",
-					"name": "4px",
-					"size": "0.25rem"
-				},
-				{
-					"slug": "8",
-					"name": "8px",
-					"size": "0.5rem"
-				},
-				{
-					"slug": "12",
-					"name": "12px",
-					"size": "0.75rem"
-				},
-				{
-					"slug": "16",
-					"name": "16px",
-					"size": "1rem"
-				},
-				{
-					"slug": "20",
-					"name": "20px",
-					"size": "1.25rem"
-				},
-				{
-					"slug": "24",
-					"name": "24px",
-					"size": "1.5rem"
-				},
-				{
-					"slug": "32",
-					"name": "32px",
-					"size": "2rem"
-				},
-				{
-					"slug": "40",
-					"name": "40px",
-					"size": "2.5rem"
-				},
-				{
-					"slug": "48",
-					"name": "48px",
-					"size": "3rem"
-				}
-			]
-		},
 		"blocks": {
 			"core/button": {
-				"border": {
-					"radius": false,
-					"width": false,
-					"style": false,
-					"color": false
+				"color": {
+					"text": false,
+					"background": false
+				},
+				"typography": {
+					"fontSizes": []
+				}
+			},
+			"core/heading": {
+				"color": {
+					"text": false
+				},
+				"typography": {
+					"fontSizes": []
 				}
 			},
 			"core/pullquote": {
 				"color": {
-					"background": false
+					"text": false
+				},
+				"typography": {
+					"fontSizes": []
+				}
+			},
+			"core/quote": {
+				"color": {
+					"text": false
 				}
 			}
 		}

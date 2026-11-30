@@ -225,8 +225,10 @@ function moon_block_type_variations( $variations, $block_type ) {
 		'scope'       => array( 'inserter' ),
 		'keywords'    => array( 'notice', 'box', 'highlight' ),
 		'attributes'  => array(
-			'className' => 'is-style-section-surface',
-			'layout'    => array( 'type' => 'constrained' ),
+			'className'    => 'is-style-section-surface',
+			'layout'       => array( 'type' => 'constrained' ),
+			// Editors can change the words and the button link, nothing else.
+			'templateLock' => 'contentOnly',
 		),
 		'innerBlocks' => array(
 			array( 'core/heading', array( 'level' => 3, 'placeholder' => __( 'Callout heading', 'moon' ) ) ),
@@ -239,3 +241,64 @@ function moon_block_type_variations( $variations, $block_type ) {
 	return $variations;
 }
 add_filter( 'get_block_type_variations', 'moon_block_type_variations', 10, 2 );
+
+/**
+ * Blocks that are allowed but kept out of the inserter.
+ *
+ * `supports.inserter: false` hides a block from the inserter (and from
+ * slash commands) without unregistering or disallowing it. Patterns and
+ * templates can still contain it, and existing copies stay editable.
+ * Compare the allow-list above: a pattern that contains a disallowed
+ * block won't show up in the inserter at all.
+ *
+ * Spacer is the classic example: patterns use it for fixed rhythm, but
+ * editors dropping spacers by hand is how pages drift off the design.
+ *
+ * @return string[]
+ */
+function moon_pattern_only_blocks() {
+	return array( 'core/spacer' );
+}
+
+/**
+ * Set `supports.inserter` to false for pattern-only blocks.
+ *
+ * `block_type_metadata` filters a block's block.json before it's
+ * registered, on the server. The editor receives the changed metadata,
+ * so no JavaScript is needed.
+ *
+ * @param array $metadata Block metadata from block.json.
+ * @return array
+ */
+function moon_hide_pattern_only_blocks( $metadata ) {
+	if ( isset( $metadata['name'] ) && in_array( $metadata['name'], moon_pattern_only_blocks(), true ) ) {
+		$metadata['supports']['inserter'] = false;
+	}
+	return $metadata;
+}
+add_filter( 'block_type_metadata', 'moon_hide_pattern_only_blocks' );
+
+/**
+ * Only administrators can lock, unlock, or edit raw block markup.
+ *
+ * `block_editor_settings_all` changes the editor's settings per request.
+ * - `canLockBlocks`: without it, the Lock option disappears from the block
+ *   toolbar, so editors can't undo the locks set in templates and patterns.
+ * - `codeEditingEnabled`: hides the Code editor, which would otherwise let
+ *   anyone type any markup or class name, bypassing every rule above.
+ *
+ * `edit_theme_options` is the capability administrators have and editors
+ * don't, the same one that guards the Site Editor.
+ *
+ * @param array $settings Block editor settings.
+ * @return array
+ */
+function moon_block_editor_permissions( $settings ) {
+	$is_admin = current_user_can( 'edit_theme_options' );
+
+	$settings['canLockBlocks']      = $is_admin;
+	$settings['codeEditingEnabled'] = $is_admin;
+
+	return $settings;
+}
+add_filter( 'block_editor_settings_all', 'moon_block_editor_permissions' );

@@ -63,7 +63,7 @@ These settings turn off core's default tokens and free-form pickers, so editors 
 - `typography.defaultFontSizes`, `customFontSize`: `false`
 - `spacing.defaultSpacingSizes`: `false`
 
-`appearanceTools: true` switches on the optional controls (border, padding, margin, block gap, line height, link color) in one go.
+`appearanceTools` switches the optional controls (border, padding, margin, block gap, line height, link color) on in one go. Phase 1 had it on. Phase 4 turns it off and opts back in only where Moon wants a control. See below.
 
 ### Fonts without enqueueing
 
@@ -244,6 +244,47 @@ It's registered in PHP with the `get_block_type_variations` filter (WordPress 6.
 
 `render_block_core/button` runs on every Button's HTML on the front end, after it's saved. `moon_mark_external_button_links()` uses `WP_HTML_Tag_Processor`, core's safe HTML editor, to add `is-external` to links that leave the site, and the `css` above draws the arrow. The database isn't touched, so the rule covers old and new buttons alike, and it disappears cleanly if the filter is removed.
 
+## Phase 4: locking things down
+
+Core blocks plus tight settings give you "a block with very limited options" without owning a custom block. Phase 4 works at three levels: which **controls** a block shows, which blocks can be **inserted**, and which blocks can be **moved, removed or restyled**.
+
+### Controls: `theme.json` settings
+
+`appearanceTools` is now `false`, and every control is set explicitly, so nothing depends on WordPress's defaults:
+
+| Off everywhere | Still available |
+| --- | --- |
+| Padding, margin, block gap, custom spacing values | Spacer heights from the Moon scale |
+| Borders, shadows, background images, min height, sticky | Image aspect ratio |
+| Background color on any block | Text color, Moon palette only (except Button, Heading, Quote, Pullquote) |
+| Line height, letter spacing, weight, style, decoration, case, columns | Font size, Moon sizes only (except Button, Heading, Pullquote) |
+| Link, heading, button and caption element colors | Block styles: Fill / Outline / Secondary, Surface / Primary |
+| Custom content and wide widths on Group | Wide and full alignment |
+
+Per block (`settings.blocks`), Button, Heading, Pullquote and Quote lose their color pickers, and Button, Heading and Pullquote lose the font size picker (`"fontSizes": []`). Headings are sized by level and buttons by Moon, full stop.
+
+Turning a setting off hides the control, not the style. Everything in `styles` (button borders, block gap, root padding) still prints. The rule of thumb: **`settings` is what editors can change, `styles` is what the theme decides.**
+
+Backgrounds now come only from section styles (Surface, Primary). That's the design system's way of saying "panels exist in two flavors."
+
+### Inserting: three ways to say "not here"
+
+| Method | Can editors insert it? | Can patterns and templates use it? | Used in Moon for |
+| --- | --- | --- | --- |
+| Not on the allow-list (phase 2) | No | No, and patterns containing it are hidden | Blocks that aren't ready |
+| `supports.inserter: false` | No | Yes | Spacer |
+| Block Manager (per user) | That user can't | Yes | Personal decluttering |
+
+`moon_hide_pattern_only_blocks()` uses the `block_type_metadata` filter to flip Spacer's `supports.inserter` to `false` on the server, before the block registers. Patterns in phase 5 can still use spacers for rhythm, but editors can't drop them in by hand.
+
+### Locking: `lock` and `templateLock`
+
+- **`lock` on one block** (`{"move": true, "remove": true}`): the header and footer template parts in `templates/*.html` can't be dragged or deleted. They show a padlock in List View.
+- **`templateLock` on a container** (`"all"`, `"insert"` or `"contentOnly"`): applies to everything inside. Callout now has `"contentOnly"`. Editors can change its heading, text and button link, but can't add, move or remove blocks, and the style controls are hidden. That's the core equivalent of a custom block with three fields. An admin can click **Modify** in the toolbar to unlock it temporarily.
+- **Who can unlock**: `moon_block_editor_permissions()` sets `canLockBlocks` and `codeEditingEnabled` to admins only (`edit_theme_options`). Editors don't see the Lock option or the Code editor, so they can't remove a lock or hand-type `class="whatever"`.
+
+Note: template changes only show if that template hasn't been customized in the Site Editor. A saved database copy wins over the file (see "Your files vs the database"). Use **Clear customizations** on the template to pick up the file version.
+
 ## Try it
 
 1. In Local, open the site and go to **Appearance → Themes**. Activate **Moon**.
@@ -254,3 +295,7 @@ It's registered in PHP with the `get_block_type_variations` filter (WordPress 6.
 6. Back in the page, add a Quote, a Table and a Code block to see the phase 3 styles.
 7. Add a button, open its Styles panel, and try Fill, Outline and Secondary. Link one to an outside site and preview it for the arrow.
 8. Insert "Callout" from the inserter. Then add a Group, pick the Primary style, and put a heading and a button inside.
+9. Phase 4: select a paragraph, then a heading, then a button, and compare the sidebars. Paragraphs keep Moon text colors and sizes, while headings and buttons have almost nothing.
+10. Search the inserter for "Spacer". It's gone.
+11. Insert a Callout and try to drag in a new block or change a color. Only the text and link are editable.
+12. In Appearance → Editor, open a template and try to delete the header. Create a test Editor user to see the Lock option and Code editor disappear.
