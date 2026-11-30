@@ -256,8 +256,8 @@ Core blocks plus tight settings give you "a block with very limited options" wit
 | --- | --- |
 | Padding, margin, block gap, custom spacing values | Spacer heights from the Moon scale |
 | Borders, shadows, background images, min height, sticky | Image aspect ratio |
-| Background color on any block | Text color on paragraphs and lists (Moon palette only) |
-| Line height, letter spacing, weight, style, decoration, case, columns | Font size on paragraphs and lists (Moon sizes only) |
+| Background color on any block | Text color, Moon palette only (except Button, Heading, Quote, Pullquote) |
+| Line height, letter spacing, weight, style, decoration, case, columns | Font size, Moon sizes only (except Button, Heading, Pullquote) |
 | Link, heading, button and caption element colors | Block styles: Fill / Outline / Secondary, Surface / Primary |
 | Custom content and wide widths on Group | Wide and full alignment |
 
@@ -295,7 +295,7 @@ Note: template changes only show if that template hasn't been customized in the 
 6. Back in the page, add a Quote, a Table and a Code block to see the phase 3 styles.
 7. Add a button, open its Styles panel, and try Fill, Outline and Secondary. Link one to an outside site and preview it for the arrow.
 8. Insert "Callout" from the inserter. Then add a Group, pick the Primary style, and put a heading and a button inside.
-9. Phase 4: select a paragraph, then a heading, then a button, and compare the sidebars. Paragraphs keep text color and Moon sizes, and headings and buttons have almost nothing.
+9. Phase 4: select a paragraph, then a heading, then a button, and compare the sidebars. Paragraphs keep Moon text colors and sizes, while headings and buttons have almost nothing.
 10. Search the inserter for "Spacer". It's gone.
 11. Insert a Callout and try to drag in a new block or change a color. Only the text and link are editable.
 12. In Appearance → Editor, open a template and try to delete the header. Create a test Editor user to see the Lock option and Code editor disappear.
